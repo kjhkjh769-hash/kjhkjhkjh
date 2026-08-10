@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>교육 만족도 평가 시스템</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for Data Visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter & Noto Sans KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans KR', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f8fafc;
+        }
+        .star-rating i {
+            cursor: pointer;
+            transition: color 0.15s ease-in-out, transform 0.15s ease-in-out;
+        }
+        .star-rating i:hover {
+            transform: scale(1.15);
+        }
+        .tab-btn.active {
+            color: #2563eb;
+            border-bottom: 2px solid #2563eb;
+            font-weight: 600;
+        }
+        /* Glassmorphism Effect */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col justify-between">
+
+    <!-- Header Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center text-white font-bold text-xl shadow-md shadow-brand-500/20">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">교육 만족도 평가 시스템</h1>
+                        <p class="text-xs text-slate-500 hidden sm:block">EduSatisfaction Analytics Platform</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <nav class="flex space-x-1 sm:space-x-6 items-center">
+                    <button onclick="switchTab('survey')" id="nav-survey" class="tab-btn active px-3 py-4 text-sm font-medium text-slate-600 hover:text-brand-600 transition flex items-center gap-2">
+                        <i class="fa-regular fa-pen-to-square"></i>
+                        <span>설문 작성</span>
+                    </button>
+                    <button onclick="switchTab('dashboard')" id="nav-dashboard" class="tab-btn px-3 py-4 text-sm font-medium text-slate-600 hover:text-brand-600 transition flex items-center gap-2">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <span>결과 대시보드</span>
+                    </button>
+                    <button onclick="switchTab('responses')" id="nav-responses" class="tab-btn px-3 py-4 text-sm font-medium text-slate-600 hover:text-brand-600 transition flex items-center gap-2">
+                        <i class="fa-solid fa-list-check"></i>
+                        <span>응답 상세목록</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
+
+        <!-- ========================================================================= -->
+        <!-- VIEW 1: SURVEY FORM PAGE -->
+        <!-- ========================================================================= -->
+        <section id="view-survey" class="space-y-6 max-w-4xl mx-auto">
+            
+            <div class="bg-gradient-to-r from-brand-600 to-indigo-700 rounded-2xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+                <div class="absolute right-0 top-0 translate-x-4 -translate-y-4 opacity-10 pointer-events-none">
+                    <i class="fa-solid fa-graduation-cap text-[200px]"></i>
+                </div>
+                <div class="relative z-10">
+                    <span class="inline-block px-3 py-1 bg-white/20 text-white rounded-full text-xs font-semibold backdrop-blur-sm mb-3">
+                        2026 하반기 수시 교육 평가
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-bold mb-2">교육 만족도 평가 설문지</h2>
+                    <p class="text-brand-100 text-sm sm:text-base leading-relaxed">
+                        수강하신 교육 과정에 대한 소중한 의견을 남겨주세요.<br class="hidden sm:inline">
+                        제출해주신 평가 및 피드백은 향후 더욱 더 유익하고 발전된 교육 환경을 조성하는 데 크게 반영됩니다.
+                    </p>
+                </div>
+            </div>
+
+            <form id="survey-form" onsubmit="handleSurveySubmit(event)" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-8">
+                
+                <!-- Section 0: 기본 정보 -->
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900 border-b border-slate-200 pb-3 mb-4 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-700 text-xs flex items-center justify-center font-bold">1</span>
+                        기본 정보 입력
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">수강한 교육 과정 <span class="text-red-500">*</span></label>
+                            <select id="course-name" required class="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition bg-white">
+                                <option value="" disabled selected>교육 과정을 선택하세요</option>
+                                <option value="AI & 빅데이터 실무 활용 과정">AI & 빅데이터 실무 활용 과정</option>
+                                <option value="2026 신입사원 직무역량 강화 교육">2026 신입사원 직무역량 강화 교육</option>
+                                <option value="차세대 리더십 & 커뮤니케이션 워크숍">차세대 리더십 & 커뮤니케이션 워크숍</option>
+                                <option value="클라우드 아키텍처 및 DevOps 파이프라인">클라우드 아키텍처 및 DevOps 파이프라인</option>
+                                <option value="비즈니스 영어 & 프레젠테이션 스킬">비즈니스 영어 & 프레젠테이션 스킬</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">소속 부서 / 성명 <span class="text-xs font-normal text-slate-400">(익명 가능)</span></label>
+                            <input type="text" id="respondent-info" placeholder="예: 개발팀 홍길동 (미입력 시 익명)" class="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 1: 교육 내용 및 커리큘럼 -->
+                <div class="space-y-4">
+                    <h3 class="text-lg font-bold text-slate-900 border-b border-slate-200 pb-3 mb-4 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-700 text-xs flex items-center justify-center font-bold">2</span>
+                        교육 내용 및 커리큘럼
+                    </h3>
+
+                    <div class="bg-slate-50 p-4 rounded-xl space-y-3">
+                        <label class="block text-sm font-semibold text-slate-800">Q1. 교육 커리큘럼이 실무 및 능력 향상에 유익했습니까?</label>
+                        <div class="star-rating flex items-center gap-2 text-2xl text-slate-300" data-question="q1">
+                            <i class="fa-solid fa-star" data-value="1"></i>
+                            <i class="fa-solid fa-star" data-value="2"></i>
+                            <i class="fa-solid fa-star" data-value="3"></i>
+                            <i class="fa-solid fa-star" data-value="4"></i>
+                            <i class="fa-solid fa-star" data-value="5"></i>
+                            <span class="rating-text text-sm font-semibold text-brand-600 ml-3">0 / 5점</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-xl space-y-3">
+                        <label class="block text-sm font-semibold text-slate-800">Q2. 난이도와 교육 시간이 적절하게 배분되었습니까?</label>
+                        <div class="star-rating flex items-center gap-2 text-2xl text-slate-300" data-question="q2">
+                            <i class="fa-solid fa-star" data-value="1"></i>
+                            <i class="fa-solid fa-star" data-value="2"></i>
+                            <i class="fa-solid fa-star" data-value="3"></i>
+                            <i class="fa-solid fa-star" data-value="4"></i>
+                            <i class="fa-solid fa-star" data-value="5"></i>
+                            <span class="rating-text text-sm font-semibold text-brand-600 ml-3">0 / 5점</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: 강사 및 교육 환경 -->
+                <div class="space-y-4">
+                    <h3 class="text-lg font-bold text-slate-900 border-b border-slate-200 pb-3 mb-4 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-700 text-xs flex items-center justify-center font-bold">3</span>
+                        강사 전문성 및 교육 환경
+                    </h3>
+
+                    <div class="bg-slate-50 p-4 rounded-xl space-y-3">
+                        <label class="block text-sm font-semibold text-slate-800">Q3. 강사의 전달력, 질의응답 대응 및 강의 성의에 만족하십니까?</label>
+                        <div class="star-rating flex items-center gap-2 text-2xl text-slate-300" data-question="q3">
+                            <i class="fa-solid fa-star" data-value="1"></i>
+                            <i class="fa-solid fa-star" data-value="2"></i>
+                            <i class="fa-solid fa-star" data-value="3"></i>
+                            <i class="fa-solid fa-star" data-value="4"></i>
+                            <i class="fa-solid fa-star" data-value="5"></i>
+                            <span class="rating-text text-sm font-semibold text-brand-600 ml-3">0 / 5점</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-xl space-y-3">
+                        <label class="block text-sm font-semibold text-slate-800">Q4. 강의실 환경, 교재/자료, 온라인 플랫폼 만족도는 어떠합니까?</label>
+                        <div class="star-rating flex items-center gap-2 text-2xl text-slate-300" data-question="q4">
+                            <i class="fa-solid fa-star" data-value="1"></i>
+                            <i class="fa-solid fa-star" data-value="2"></i>
+                            <i class="fa-solid fa-star" data-value="3"></i>
+                            <i class="fa-solid fa-star" data-value="4"></i>
+                            <i class="fa-solid fa-star" data-value="5"></i>
+                            <span class="rating-text text-sm font-semibold text-brand-600 ml-3">0 / 5점</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-xl space-y-3">
+                        <label class="block text-sm font-semibold text-slate-800">Q5. 본 교육 과정을 동료나 타인에게 추천할 의향이 있습니까?</label>
+                        <div class="star-rating flex items-center gap-2 text-2xl text-slate-300" data-question="q5">
+                            <i class="fa-solid fa-star" data-value="1"></i>
+                            <i class="fa-solid fa-star" data-value="2"></i>
+                            <i class="fa-solid fa-star" data-value="3"></i>
+                            <i class="fa-solid fa-star" data-value="4"></i>
+                            <i class="fa-solid fa-star" data-value="5"></i>
+                            <span class="rating-text text-sm font-semibold text-brand-600 ml-3">0 / 5점</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3: 서술형 의견 -->
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900 border-b border-slate-200 pb-3 mb-4 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-700 text-xs flex items-center justify-center font-bold">4</span>
+                        종합 피드백 및 의견
+                    </h3>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">가장 만족스러웠던 점 (좋았던 점)</label>
+                            <textarea id="feedback-good" rows="3" placeholder="예: 실무 사례 중심의 친절한 설명과 적절한 실습 시간이 좋았습니다." class="w-full border border-slate-300 rounded-lg p-3 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition text-sm"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">개선이 필요한 점 및 건의사항</label>
+                            <textarea id="feedback-improve" rows="3" placeholder="예: 실습 코딩 시간이 조금 더 확보되면 좋을 것 같습니다." class="w-full border border-slate-300 rounded-lg p-3 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition text-sm"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="pt-4 flex justify-end">
+                    <button type="submit" class="w-full sm:w-auto px-8 py-3.5 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl shadow-md shadow-brand-500/20 hover:shadow-lg hover:shadow-brand-500/30 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>설문 제출하기</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ========================================================================= -->
+        <!-- VIEW 2: RESULTS DASHBOARD PAGE -->
+        <!-- ========================================================================= -->
+        <section id="view-dashboard" class="space-y-6 hidden">
+            
+            <!-- Dashboard Controls & Header -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-line text-brand-600"></i>
+                        교육 만족도 결과 분석 대시보드
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-1">실시간으로 수집된 설문 데이터를 바탕으로 한 종합 통계입니다.</p>
+                </div>
+                
+                <div class="flex flex-wrap items-center gap-3">
+                    <label class="text-xs font-semibold text-slate-500">과정 필터:</label>
+                    <select id="dashboard-filter-course" onchange="updateDashboardView()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-medium bg-slate-50 focus:ring-2 focus:ring-brand-500 outline-none">
+                        <option value="ALL">전체 교육과정 보기</option>
+                        <option value="AI & 빅데이터 실무 활용 과정">AI & 빅데이터 실무 활용 과정</option>
+                        <option value="2026 신입사원 직무역량 강화 교육">2026 신입사원 직무역량 강화 교육</option>
+                        <option value="차세대 리더십 & 커뮤니케이션 워크숍">차세대 리더십 & 커뮤니케이션 워크숍</option>
+                        <option value="클라우드 아키텍처 및 DevOps 파이프라인">클라우드 아키텍처 및 DevOps 파이프라인</option>
+                        <option value="비즈니스 영어 & 프레젠테이션 스킬">비즈니스 영어 & 프레젠테이션 스킬</option>
+                    </select>
+
+                    <button onclick="resetSampleData()" class="px-3 py-1.5 border border-slate-300 hover:bg-slate-100 text-slate-600 rounded-lg text-xs font-semibold transition flex items-center gap-1">
+                        <i class="fa-solid fa-rotate"></i>
+                        <span>샘플 리셋</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- KPI Summary Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">총 응답자 수</p>
+                        <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1" id="kpi-total-responses">0</h3>
+                        <p class="text-xs text-emerald-600 mt-1 font-medium"><i class="fa-solid fa-user-check"></i> 실시간 집계중</p>
+                    </div>
+                    <div class="w-12 h-12 bg-blue-50 text-brand-600 rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">종합 만족도 평균</p>
+                        <h3 class="text-2xl sm:text-3xl font-extrabold text-brand-600 mt-1" id="kpi-overall-avg">0.0 <span class="text-sm font-normal text-slate-400">/ 5.0</span></h3>
+                        <p class="text-xs text-slate-500 mt-1 font-medium" id="kpi-overall-percent">달성률 0%</p>
+                    </div>
+                    <div class="w-12 h-12 bg-amber-50 text-amber-500 rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-star"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">강사 만족도</p>
+                        <h3 class="text-2xl sm:text-3xl font-extrabold text-indigo-600 mt-1" id="kpi-instructor-avg">0.0 <span class="text-sm font-normal text-slate-400">/ 5.0</span></h3>
+                        <p class="text-xs text-indigo-500 mt-1 font-medium"><i class="fa-solid fa-chalkboard-user"></i> 전달력 평가 최고</p>
+                    </div>
+                    <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-user-tie"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">추천 의향률 (NPS)</p>
+                        <h3 class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1" id="kpi-recommend-rate">0%</h3>
+                        <p class="text-xs text-emerald-500 mt-1 font-medium"><i class="fa-solid fa-thumbs-up"></i> 4점 이상 비율</p>
+                    </div>
+                    <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-heart"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Charts Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Radar / Bar Chart: 영역별 만족도 비교 -->
+                <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-radar text-brand-600"></i>
+                            평가 항목별 평균 점수 (5점 만점)
+                        </h3>
+                    </div>
+                    <div class="h-64 sm:h-80 relative">
+                        <canvas id="chart-radar"></canvas>
+                    </div>
+                </div>
+
+                <!-- Doughnut Chart: 점수 분포 -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                    <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-pie text-brand-600"></i>
+                        종합 평점 구간별 분포
+                    </h3>
+                    <div class="h-64 sm:h-80 relative flex items-center justify-center">
+                        <canvas id="chart-distribution"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Course Comparison Horizontal Bar Chart -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-chart-bar text-brand-600"></i>
+                    과정별 종합 만족도 비교
+                </h3>
+                <div class="h-64 relative">
+                    <canvas id="chart-course-comparison"></canvas>
+                </div>
+            </div>
+
+            <!-- Recent Highlights Summary Card -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-comments text-brand-600"></i>
+                    주요 피드백 키워드 & 요약
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-100">
+                        <h4 class="text-sm font-bold text-emerald-800 mb-2 flex items-center gap-2">
+                            <i class="fa-regular fa-face-smile"></i> 주요 긍정 의견 (Best Points)
+                        </h4>
+                        <ul class="text-xs sm:text-sm text-emerald-900 space-y-2 list-disc list-inside leading-relaxed" id="dashboard-good-highlights">
+                            <!-- Populated dynamically -->
+                        </ul>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-amber-50/60 border border-amber-100">
+                        <h4 class="text-sm font-bold text-amber-800 mb-2 flex items-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> 건의 및 개선사항 (Needs Improvement)
+                        </h4>
+                        <ul class="text-xs sm:text-sm text-amber-900 space-y-2 list-disc list-inside leading-relaxed" id="dashboard-improve-highlights">
+                            <!-- Populated dynamically -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ========================================================================= -->
+        <!-- VIEW 3: DETAILED RESPONSES TABLE -->
+        <!-- ========================================================================= -->
+        <section id="view-responses" class="space-y-6 hidden">
+            
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-list text-brand-600"></i>
+                            설문 응답 상세 데이터 목록
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-1">개별 수강생들의 점수 및 주관식 피드백 원본을 확인할 수 있습니다.</p>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <button onclick="exportToCSV()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-bold shadow-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-file-excel"></i>
+                            <span>CSV 엑셀 다운로드</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Search & Filters -->
+                <div class="pt-2 flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-sm"></i>
+                        <input type="text" id="response-search" oninput="renderResponsesTable()" placeholder="소속, 성명, 의견 내용 검색..." class="w-full pl-9 pr-4 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none">
+                    </div>
+                    <select id="response-course-filter" onchange="renderResponsesTable()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium bg-white">
+                        <option value="ALL">전체 교육 과정</option>
+                        <option value="AI & 빅데이터 실무 활용 과정">AI & 빅데이터 실무 활용 과정</option>
+                        <option value="2026 신입사원 직무역량 강화 교육">2026 신입사원 직무역량 강화 교육</option>
+                        <option value="차세대 리더십 & 커뮤니케이션 워크숍">차세대 리더십 & 커뮤니케이션 워크숍</option>
+                        <option value="클라우드 아키텍처 및 DevOps 파이프라인">클라우드 아키텍처 및 DevOps 파이프라인</option>
+                        <option value="비즈니스 영어 & 프레젠테이션 스킬">비즈니스 영어 & 프레젠테이션 스킬</option>
+                    </select>
+                </div>
+
+                <!-- Data Table -->
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead class="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200">
+                            <tr>
+                                <th class="p-3.5">제출일시</th>
+                                <th class="p-3.5">교육 과정</th>
+                                <th class="p-3.5">작성자</th>
+                                <th class="p-3.5 text-center">평균 평점</th>
+                                <th class="p-3.5">주관식 의견 요약</th>
+                                <th class="p-3.5 text-center">상세보기</th>
+                            </tr>
+                        </thead>
+                        <tbody id="responses-table-body" class="divide-y divide-slate-100 bg-white">
+                            <!-- Dynamically populated -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="responses-empty" class="hidden text-center py-12 text-slate-400 space-y-2">
+                    <i class="fa-regular fa-folder-open text-4xl"></i>
+                    <p class="text-sm font-medium">검색 조건에 일치하는 응답이 없습니다.</p>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Response Detail Modal -->
+    <div id="detail-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-6 transform transition-all">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-lg text-slate-900 flex items-center gap-2">
+                    <i class="fa-regular fa-file-lines text-brand-600"></i>
+                    설문 응답 상세보기
+                </h3>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div id="modal-content" class="space-y-4 text-xs sm:text-sm text-slate-700">
+                <!-- Dynamically loaded -->
+            </div>
+
+            <div class="pt-2 flex justify-end">
+                <button onclick="closeModal()" class="px-5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg text-sm transition">
+                    닫기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Box -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-slate-900 text-white px-5 py-3.5 rounded-xl shadow-2xl z-50 flex items-center gap-3 transition-all duration-300 transform translate-y-20 opacity-0 pointer-events-none">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+        <span id="toast-message" class="text-sm font-medium"></span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400 space-y-1">
+            <p>© 2026 교육 만족도 평가 시스템 (EduSatisfaction System). All rights reserved.</p>
+            <p>본 페이지는 교육 효과성 측정 및 서비스 품질 향상을 위해 제작되었습니다.</p>
+        </div>
+    </footer>
+
+    <!-- ========================================================================= -->
+    <!-- JAVASCRIPT LOGIC & STATE MANAGEMENT -->
+    <!-- ========================================================================= -->
+    <script>
+        // Global Application State
+        const STORAGE_KEY = 'edu_survey_responses_v1';
+        let responsesData = [];
+        let ratingsState = { q1: 0, q2: 0, q3: 0, q4: 0, q5: 0 };
+        
+        // Chart Instances
+        let radarChartInstance = null;
+        let distributionChartInstance = null;
+        let comparisonChartInstance = null;
+
+        // Sample Data Initializer
+        const SAMPLE_RESPONSES = [
+            {
+                id: 'resp-101',
+                timestamp: '2026-08-08 14:32',
+                course: 'AI & 빅데이터 실무 활용 과정',
+                respondent: '데이터분석팀 김철수',
+                scores: { q1: 5, q2: 4, q3: 5, q4: 5, q5: 5 },
+                avgScore: 4.8,
+                good: '최신 프롬프트 엔지니어링 및 실습 위주의 진행 방식이 최고였습니다.',
+                improve: '강의 시간이 1시간만 더 넉넉했으면 좋겠습니다.'
+            },
+            {
+                id: 'resp-102',
+                timestamp: '2026-08-09 10:15',
+                course: '2026 신입사원 직무역량 강화 교육',
+                respondent: '기획팀 이영희',
+                scores: { q1: 4, q2: 5, q3: 4, q4: 4, q5: 4 },
+                avgScore: 4.2,
+                good: '팀원들과의 협업 프로젝트 실습이 유익하고 친목 도모에도 좋았습니다.',
+                improve: '교재 폰트가 약간 작아서 가독성이 아쉬웠습니다.'
+            },
+            {
+                id: 'resp-103',
+                timestamp: '2026-08-09 11:20',
+                course: '차세대 리더십 & 커뮤니케이션 워크숍',
+                respondent: '영업본부 박민수',
+                scores: { q1: 5, q2: 5, q3: 5, q4: 4, q5: 5 },
+                avgScore: 4.8,
+                good: '강사님의 명확한 전달력과 풍부한 피드백 예시가 매우 도움 되었습니다.',
+                improve: '쉬는 시간이 조금 더 자주 주어지면 집중도에 도움이 될 것 같습니다.'
+            },
+            {
+                id: 'resp-104',
+                timestamp: '2026-08-09 16:45',
+                course: '클라우드 아키텍처 및 DevOps 파이프라인',
+                respondent: '익명',
+                scores: { q1: 4, q2: 3, q3: 4, q4: 5, q5: 4 },
+                avgScore: 4.0,
+                good: '실제 AWS 인프라 구축 커리큘럼 구성이 탄탄했습니다.',
+                improve: '초급자에게는 실습 진행 속도가 다소 빨랐습니다.'
+            },
+            {
+                id: 'resp-105',
+                timestamp: '2026-08-10 09:10',
+                course: '비즈니스 영어 & 프레젠테이션 스킬',
+                respondent: '해외사업팀 정수진',
+                scores: { q1: 5, q2: 4, q3: 5, q4: 5, q5: 5 },
+                avgScore: 4.8,
+                good: '실시간 피드백 및 1:1 교정 섹션이 실제 업무 프레젠테이션 준비에 직접적인 도움을 주었습니다.',
+                improve: '특이사항 없이 대만족입니다!'
+            }
+        ];
+
+        // Initialize App on DOM Loaded
+        window.addEventListener('DOMContentLoaded', () => {
+            loadStoredResponses();
+            setupStarRatings();
+            initCharts();
+            updateDashboardView();
+        });
+
+        // Load or Init Data
+        function loadStoredResponses() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (stored) {
+                try {
+                    responsesData = JSON.parse(stored);
+                } catch (e) {
+                    responsesData = [...SAMPLE_RESPONSES];
+                }
+            } else {
+                responsesData = [...SAMPLE_RESPONSES];
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(responsesData));
+            }
+        }
+
+        // Switch View Tabs
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`nav-${tabName}`).classList.add('active');
+
+            document.getElementById('view-survey').classList.add('hidden');
+            document.getElementById('view-dashboard').classList.add('hidden');
+            document.getElementById('view-responses').classList.add('hidden');
+
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+            if (tabName === 'dashboard') {
+                updateDashboardView();
+            } else if (tabName === 'responses') {
+                renderResponsesTable();
+            }
+        }
+
+        // Setup Interactive Star Rating Components
+        function setupStarRatings() {
+            const ratingContainers = document.querySelectorAll('.star-rating');
+            
+            ratingContainers.forEach(container => {
+                const qKey = container.getAttribute('data-question');
+                const stars = container.querySelectorAll('i');
+                const label = container.querySelector('.rating-text');
+
+                stars.forEach(star => {
+                    star.addEventListener('click', () => {
+                        const val = parseInt(star.getAttribute('data-value'));
+                        ratingsState[qKey] = val;
+                        
+                        // Update Visual Stars
+                        stars.forEach(s => {
+                            const sVal = parseInt(s.getAttribute('data-value'));
+                            if (sVal <= val) {
+                                s.classList.remove('text-slate-300');
+                                s.classList.add('text-amber-400');
+                            } else {
+                                s.classList.remove('text-amber-400');
+                                s.classList.add('text-slate-300');
+                            }
+                        });
+
+                        label.textContent = `${val} / 5점`;
+                    });
+                });
+            });
+        }
+
+        // Form Submission Handler
+        function handleSurveySubmit(e) {
+            e.preventDefault();
+
+            // Check if all star ratings are completed
+            for (let q in ratingsState) {
+                if (ratingsState[q] === 0) {
+                    showToast(' 모든 별점 평가 항목을 선택해 주세요.', 'error');
+                    return;
+                }
+            }
+
+            const courseName = document.getElementById('course-name').value;
+            const respondent = document.getElementById('respondent-info').value.trim() || '익명';
+            const goodText = document.getElementById('feedback-good').value.trim() || '내용 없음';
+            const improveText = document.getElementById('feedback-improve').value.trim() || '내용 없음';
+
+            const scoresSum = Object.values(ratingsState).reduce((a, b) => a + b, 0);
+            const avgScore = parseFloat((scoresSum / 5).toFixed(1));
+
+            const now = new Date();
+            const timestamp = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            const newResponse = {
+                id: 'resp-' + Date.now(),
+                timestamp: timestamp,
+                course: courseName,
+                respondent: respondent,
+                scores: { ...ratingsState },
+                avgScore: avgScore,
+                good: goodText,
+                improve: improveText
+            };
+
+            responsesData.unshift(newResponse);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(responsesData));
+
+            showToast('설문 평가가 성공적으로 등록되었습니다!', 'success');
+
+            // Reset Form State
+            document.getElementById('survey-form').reset();
+            ratingsState = { q1: 0, q2: 0, q3: 0, q4: 0, q5: 0 };
+            document.querySelectorAll('.star-rating').forEach(container => {
+                container.querySelectorAll('i').forEach(s => {
+                    s.classList.remove('text-amber-400');
+                    s.classList.add('text-slate-300');
+                });
+                container.querySelector('.rating-text').textContent = '0 / 5점';
+            });
+
+            // Automatically switch to Dashboard to view updated results
+            setTimeout(() => {
+                switchTab('dashboard');
+            }, 1000);
+        }
+
+        // Initialize Chart Instances
+        function initCharts() {
+            // Chart 1: Radar Chart (Questions Averages)
+            const ctxRadar = document.getElementById('chart-radar').getContext('2d');
+            radarChartInstance = new Chart(ctxRadar, {
+                type: 'bar',
+                data: {
+                    labels: ['커리큘럼 유익성', '난이도/시간 배분', '강사 전달력/전문성', '교육 환경/교재', '타인 추천 의향'],
+                    datasets: [{
+                        label: '항목별 평균 점수',
+                        data: [0, 0, 0, 0, 0],
+                        backgroundColor: 'rgba(59, 130, 246, 0.75)',
+                        borderColor: '#2563eb',
+                        borderWidth: 1.5,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 5,
+                            ticks: { stepSize: 1 }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+
+            // Chart 2: Distribution Doughnut Chart
+            const ctxDist = document.getElementById('chart-distribution').getContext('2d');
+            distributionChartInstance = new Chart(ctxDist, {
+                type: 'doughnut',
+                data: {
+                    labels: ['매우 만족 (4.5~5.0)', '만족 (3.5~4.4)', '보통 (2.5~3.4)', '불만족 (2.5 미만)'],
+                    datasets: [{
+                        data: [0, 0, 0, 0],
+                        backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#ef4444']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+
+            // Chart 3: Course Comparison Bar Chart
+            const ctxComp = document.getElementById('chart-course-comparison').getContext('2d');
+            comparisonChartInstance = new Chart(ctxComp, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: '과정별 평점',
+                        data: [],
+                        backgroundColor: 'rgba(99, 102, 241, 0.75)',
+                        borderColor: '#6366f1',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { min: 0, max: 5 }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        // Update Dashboard Analytics View
+        function updateDashboardView() {
+            const selectedCourse = document.getElementById('dashboard-filter-course').value;
+            
+            // Filter responses by selected course
+            const filtered = selectedCourse === 'ALL' 
+                ? responsesData 
+                : responsesData.filter(r => r.course === selectedCourse);
+
+            const total = filtered.length;
+            document.getElementById('kpi-total-responses').textContent = `${total}명`;
+
+            if (total === 0) {
+                document.getElementById('kpi-overall-avg').innerHTML = `0.0 <span class="text-sm font-normal text-slate-400">/ 5.0</span>`;
+                document.getElementById('kpi-instructor-avg').innerHTML = `0.0 <span class="text-sm font-normal text-slate-400">/ 5.0</span>`;
+                document.getElementById('kpi-recommend-rate').textContent = `0%`;
+                document.getElementById('kpi-overall-percent').textContent = `데이터 없음`;
+                return;
+            }
+
+            // Calculate Metrics
+            let sumQ = { q1: 0, q2: 0, q3: 0, q4: 0, q5: 0 };
+            let totalAvgSum = 0;
+            let recommendHighCount = 0;
+
+            let scoreRanges = [0, 0, 0, 0]; // 4.5-5, 3.5-4.4, 2.5-3.4, <2.5
+
+            filtered.forEach(r => {
+                totalAvgSum += r.avgScore;
+                sumQ.q1 += r.scores.q1;
+                sumQ.q2 += r.scores.q2;
+                sumQ.q3 += r.scores.q3;
+                sumQ.q4 += r.scores.q4;
+                sumQ.q5 += r.scores.q5;
+
+                if (r.scores.q5 >= 4) recommendHighCount++;
+
+                if (r.avgScore >= 4.5) scoreRanges[0]++;
+                else if (r.avgScore >= 3.5) scoreRanges[1]++;
+                else if (r.avgScore >= 2.5) scoreRanges[2]++;
+                else scoreRanges[3]++;
+            });
+
+            const overallAvg = (totalAvgSum / total).toFixed(1);
+            const instructorAvg = (sumQ.q3 / total).toFixed(1);
+            const recommendRate = Math.round((recommendHighCount / total) * 100);
+
+            document.getElementById('kpi-overall-avg').innerHTML = `${overallAvg} <span class="text-sm font-normal text-slate-400">/ 5.0</span>`;
+            document.getElementById('kpi-overall-percent').textContent = `만족도 달성률 ${Math.round((overallAvg/5)*100)}%`;
+            document.getElementById('kpi-instructor-avg').innerHTML = `${instructorAvg} <span class="text-sm font-normal text-slate-400">/ 5.0</span>`;
+            document.getElementById('kpi-recommend-rate').textContent = `${recommendRate}%`;
+
+            // Update Radar/Bar Chart Data
+            const qAverages = [
+                (sumQ.q1 / total).toFixed(1),
+                (sumQ.q2 / total).toFixed(1),
+                (sumQ.q3 / total).toFixed(1),
+                (sumQ.q4 / total).toFixed(1),
+                (sumQ.q5 / total).toFixed(1)
+            ];
+            radarChartInstance.data.datasets[0].data = qAverages;
+            radarChartInstance.update();
+
+            // Update Distribution Chart Data
+            distributionChartInstance.data.datasets[0].data = scoreRanges;
+            distributionChartInstance.update();
+
+            // Update Course Comparison Chart
+            const courseMap = {};
+            responsesData.forEach(r => {
+                if (!courseMap[r.course]) {
+                    courseMap[r.course] = { totalAvg: 0, count: 0 };
+                }
+                courseMap[r.course].totalAvg += r.avgScore;
+                courseMap[r.course].count++;
+            });
+
+            const courseLabels = Object.keys(courseMap);
+            const courseAverages = courseLabels.map(c => (courseMap[c].totalAvg / courseMap[c].count).toFixed(1));
+
+            comparisonChartInstance.data.labels = courseLabels;
+            comparisonChartInstance.data.datasets[0].data = courseAverages;
+            comparisonChartInstance.update();
+
+            // Render Highlights Text
+            renderHighlights(filtered);
+        }
+
+        // Render Highlight Cards in Dashboard
+        function renderHighlights(list) {
+            const goodList = document.getElementById('dashboard-good-highlights');
+            const improveList = document.getElementById('dashboard-improve-highlights');
+
+            goodList.innerHTML = '';
+            improveList.innerHTML = '';
+
+            const goods = list.map(item => item.good).filter(g => g && g !== '내용 없음').slice(0, 4);
+            const improves = list.map(item => item.improve).filter(i => i && i !== '내용 없음').slice(0, 4);
+
+            if (goods.length === 0) {
+                goodList.innerHTML = '<li>등록된 긍정 의견이 없습니다.</li>';
+            } else {
+                goods.forEach(text => {
+                    goodList.innerHTML += `<li>${escapeHtml(text)}</li>`;
+                });
+            }
+
+            if (improves.length === 0) {
+                improveList.innerHTML = '<li>등록된 건의사항이 없습니다.</li>';
+            } else {
+                improves.forEach(text => {
+                    improveList.innerHTML += `<li>${escapeHtml(text)}</li>`;
+                });
+            }
+        }
+
+        // Render Response Table
+        function renderResponsesTable() {
+            const searchQuery = document.getElementById('response-search').value.toLowerCase();
+            const courseFilter = document.getElementById('response-course-filter').value;
+
+            const tbody = document.getElementById('responses-table-body');
+            const emptyMsg = document.getElementById('responses-empty');
+            tbody.innerHTML = '';
+
+            const filtered = responsesData.filter(r => {
+                const matchesCourse = courseFilter === 'ALL' || r.course === courseFilter;
+                const matchesSearch = r.respondent.toLowerCase().includes(searchQuery) ||
+                                      r.good.toLowerCase().includes(searchQuery) ||
+                                      r.improve.toLowerCase().includes(searchQuery);
+                return matchesCourse && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                emptyMsg.classList.remove('hidden');
+                return;
+            } else {
+                emptyMsg.classList.add('hidden');
+            }
+
+            filtered.forEach(r => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition';
+
+                const badgeColor = r.avgScore >= 4.5 ? 'bg-emerald-100 text-emerald-800' :
+                                  r.avgScore >= 3.5 ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800';
+
+                tr.innerHTML = `
+                    <td class="p-3.5 text-slate-500 whitespace-nowrap">${r.timestamp}</td>
+                    <td class="p-3.5 font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(r.course)}</td>
+                    <td class="p-3.5 text-slate-600 whitespace-nowrap">${escapeHtml(r.respondent)}</td>
+                    <td class="p-3.5 text-center">
+                        <span class="inline-block px-2.5 py-0.5 rounded-full font-bold text-xs ${badgeColor}">
+                            ★ ${r.avgScore}
+                        </span>
+                    </td>
+                    <td class="p-3.5 text-slate-600 max-w-xs truncate">
+                        ${escapeHtml(r.good !== '내용 없음' ? r.good : r.improve)}
+                    </td>
+                    <td class="p-3.5 text-center">
+                        <button onclick="openDetailModal('${r.id}')" class="px-2.5 py-1 text-xs font-semibold bg-slate-100 hover:bg-brand-50 hover:text-brand-600 rounded-lg transition">
+                            상세보기
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Open Response Detail Modal
+        function openDetailModal(id) {
+            const item = responsesData.find(r => r.id === id);
+            if (!item) return;
+
+            const modalContent = document.getElementById('modal-content');
+            modalContent.innerHTML = `
+                <div class="bg-slate-50 p-3.5 rounded-xl space-y-1">
+                    <p><span class="font-semibold text-slate-500">교육 과정:</span> ${escapeHtml(item.course)}</p>
+                    <p><span class="font-semibold text-slate-500">작성자:</span> ${escapeHtml(item.respondent)}</p>
+                    <p><span class="font-semibold text-slate-500">제출일시:</span> ${item.timestamp}</p>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-slate-800 mb-2">항목별 평점</h4>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="p-2 bg-white border border-slate-200 rounded-lg">1. 커리큘럼: <strong>${item.scores.q1}점</strong></div>
+                        <div class="p-2 bg-white border border-slate-200 rounded-lg">2. 난이도/시간: <strong>${item.scores.q2}점</strong></div>
+                        <div class="p-2 bg-white border border-slate-200 rounded-lg">3. 강사 전문성: <strong>${item.scores.q3}점</strong></div>
+                        <div class="p-2 bg-white border border-slate-200 rounded-lg">4. 교육 환경: <strong>${item.scores.q4}점</strong></div>
+                        <div class="col-span-2 p-2 bg-brand-50 text-brand-800 border border-brand-100 rounded-lg">5. 타인 추천 의향: <strong>${item.scores.q5}점</strong> (평균 ${item.avgScore}점)</div>
+                    </div>
+                </div>
+
+                <div class="space-y-3 pt-2">
+                    <div>
+                        <span class="font-bold text-emerald-700 block mb-1"><i class="fa-regular fa-thumbs-up"></i> 가장 좋았던 점</span>
+                        <p class="p-3 bg-slate-50 rounded-lg border border-slate-200 text-slate-700 leading-relaxed">${escapeHtml(item.good)}</p>
+                    </div>
+                    <div>
+                        <span class="font-bold text-amber-700 block mb-1"><i class="fa-regular fa-comment-dots"></i> 건의 및 개선사항</span>
+                        <p class="p-3 bg-slate-50 rounded-lg border border-slate-200 text-slate-700 leading-relaxed">${escapeHtml(item.improve)}</p>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('detail-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('detail-modal').classList.add('hidden');
+        }
+
+        // Export Data to CSV
+        function exportToCSV() {
+            if (responsesData.length === 0) {
+                showToast('내보낼 데이터가 없습니다.', 'error');
+                return;
+            }
+
+            let csvContent = "\uFEFF"; // UTF-8 BOM Header
+            csvContent += "제출일시,교육과정,작성자,커리큘럼점수,난이도점수,강사점수,환경점수,추천점수,평균점수,좋았던점,개선점\n";
+
+            responsesData.forEach(r => {
+                const row = [
+                    `"${r.timestamp}"`,
+                    `"${r.course}"`,
+                    `"${r.respondent}"`,
+                    r.scores.q1,
+                    r.scores.q2,
+                    r.scores.q3,
+                    r.scores.q4,
+                    r.scores.q5,
+                    r.avgScore,
+                    `"${r.good.replace(/"/g, '""')}"`,
+                    `"${r.improve.replace(/"/g, '""')}"`
+                ];
+                csvContent += row.join(",") + "\n";
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `교육만족도_평가결과_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showToast('CSV 파일이 다운로드 되었습니다.', 'success');
+        }
+
+        // Reset Sample Data Utility
+        function resetSampleData() {
+            responsesData = [...SAMPLE_RESPONSES];
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(responsesData));
+            updateDashboardView();
+            renderResponsesTable();
+            showToast('샘플 데이터로 초기화되었습니다.', 'success');
+        }
+
+        // Toast Notification Function
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const msg = document.getElementById('toast-message');
+
+            msg.textContent = message;
+            if (type === 'error') {
+                icon.className = 'fa-solid fa-circle-exclamation text-red-400 text-lg';
+            } else {
+                icon.className = 'fa-solid fa-circle-check text-emerald-400 text-lg';
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+            }, 3000);
+        }
+
+        // Utility: Escape HTML String
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/&/g, "&amp;")
+                      .replace(/</g, "&lt;")
+                      .replace(/>/g, "& letters;")
+                      .replace(/"/g, "&quot;")
+                      .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
